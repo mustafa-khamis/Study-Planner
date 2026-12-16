@@ -76,7 +76,6 @@ class MyHomePage extends StatelessWidget {
       // STATIC: Non-functional floating action button.
       floatingActionButton: const FloatingActionButton(
         onPressed: null,
-        tooltip: 'Add study goal',
         child: Icon(Icons.add),
       ),
     );
