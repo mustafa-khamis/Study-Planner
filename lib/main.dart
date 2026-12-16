@@ -32,7 +32,6 @@ class MyHomePage extends StatelessWidget {
       appBar: AppBar(
         title: const Text('My Study Planner'),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        centerTitle: false,
       ),
       // STATIC: Main content block.
       body: const Padding(
