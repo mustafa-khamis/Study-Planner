@@ -45,10 +45,18 @@ class _MyHomePageState extends State<MyHomePage> {
 
   int get remainingGoals => _goals.where((goal) => !goal['done']).length;
 
-  // LOGIC: Add a sample goal.
-  void _addGoal() {
+  // LOGIC: Open the add goal screen and add the goal it returns.
+  Future<void> _addGoal() async {
+    final newGoal = await Navigator.push<Map<String, dynamic>>(
+      context,
+      MaterialPageRoute(builder: (context) => const AddGoalScreen()),
+    );
+
+    // LOGIC: Ignore the result if the user pressed back.
+    if (newGoal == null) return;
+
     setState(() {
-      _goals.add({'subject': 'New Subject', 'hours': 2, 'done': false});
+      _goals.add(newGoal);
     });
   }
 
@@ -149,7 +157,7 @@ class _MyHomePageState extends State<MyHomePage> {
           ],
         ),
       ),
-      // STATIC: Floating action button that adds a sample goal.
+      // STATIC: Floating action button that opens the add goal screen.
       floatingActionButton: FloatingActionButton(
         onPressed: _addGoal,
         child: const Icon(Icons.add),
@@ -178,6 +186,88 @@ class StatCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(label),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class AddGoalScreen extends StatefulWidget {
+  const AddGoalScreen({super.key});
+
+  @override
+  State<AddGoalScreen> createState() => _AddGoalScreenState();
+}
+
+class _AddGoalScreenState extends State<AddGoalScreen> {
+  // LOGIC: Controllers that hold the typed text.
+  final _subjectController = TextEditingController();
+  final _hoursController = TextEditingController();
+
+  // LOGIC: Error messages shown under the fields.
+  String? _subjectError;
+  String? _hoursError;
+
+  // LOGIC: Free the controllers when the screen closes.
+  @override
+  void dispose() {
+    _subjectController.dispose();
+    _hoursController.dispose();
+    super.dispose();
+  }
+
+  // LOGIC: Check the input and return the new goal.
+  void _saveGoal() {
+    final subject = _subjectController.text.trim();
+    final hours = int.tryParse(_hoursController.text.trim());
+
+    setState(() {
+      _subjectError = subject.isEmpty ? 'Please enter a subject' : null;
+      _hoursError = (hours == null || hours <= 0)
+          ? 'Hours must be a number above 0'
+          : null;
+    });
+
+    if (_subjectError != null || _hoursError != null) return;
+
+    Navigator.pop(context, {'subject': subject, 'hours': hours, 'done': false});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      // STATIC: App bar.
+      appBar: AppBar(
+        title: const Text('Add Goal'),
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+      ),
+      // STATIC: Form with two text fields and a save button.
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            TextField(
+              controller: _subjectController,
+              decoration: InputDecoration(
+                labelText: 'Subject',
+                errorText: _subjectError,
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _hoursController,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: 'Hours',
+                errorText: _hoursError,
+              ),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: _saveGoal,
+              child: const Text('Save'),
+            ),
           ],
         ),
       ),
