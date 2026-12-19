@@ -37,6 +37,14 @@ class _MyHomePageState extends State<MyHomePage> {
     {'subject': 'Programming', 'hours': 4, 'done': false},
   ];
 
+  // LOGIC: Statistics computed from the goal data.
+  int get totalHours =>
+      _goals.fold(0, (sum, goal) => sum + (goal['hours'] as int));
+
+  int get completedGoals => _goals.where((goal) => goal['done']).length;
+
+  int get remainingGoals => _goals.where((goal) => !goal['done']).length;
+
   // LOGIC: Add a sample goal.
   void _addGoal() {
     setState(() {
@@ -72,6 +80,21 @@ class _MyHomePageState extends State<MyHomePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // STATIC: Summary row with three statistic cards.
+            Row(
+              children: [
+                Expanded(
+                  child: StatCard(label: 'Total hours', value: totalHours),
+                ),
+                Expanded(
+                  child: StatCard(label: 'Completed', value: completedGoals),
+                ),
+                Expanded(
+                  child: StatCard(label: 'Remaining', value: remainingGoals),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
             // STATIC: Study goals heading.
             const Text(
               'Study Goals',
@@ -83,36 +106,45 @@ class _MyHomePageState extends State<MyHomePage> {
             const SizedBox(height: 12),
             // STATIC: Goal list built from the data.
             Expanded(
-              // CONNECTION: The list reads its cards from the _goals data.
-              child: ListView.builder(
-                itemCount: _goals.length,
-                itemBuilder: (context, index) {
-                  final goal = _goals[index];
-                  final bool done = goal['done'];
-                  return Card(
-                    child: ListTile(
-                      // CONNECTION: Taps call the logic functions.
-                      onTap: () => _toggleGoal(index),
-                      leading: Checkbox(
-                        value: done,
-                        onChanged: (value) => _toggleGoal(index),
+              // STATIC: Friendly message when there are no goals.
+              child: _goals.isEmpty
+                  ? const Center(
+                      child: Text(
+                        'No goals yet. Tap + to add one!',
+                        style: TextStyle(fontSize: 16, color: Colors.grey),
                       ),
-                      title: Text(
-                        goal['subject'],
-                        style: TextStyle(
-                          decoration: done ? TextDecoration.lineThrough : null,
-                          color: done ? Colors.grey : null,
-                        ),
-                      ),
-                      subtitle: Text('${goal['hours']} hours'),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.delete),
-                        onPressed: () => _deleteGoal(index),
-                      ),
+                    )
+                  // CONNECTION: The list reads its cards from the _goals data.
+                  : ListView.builder(
+                      itemCount: _goals.length,
+                      itemBuilder: (context, index) {
+                        final goal = _goals[index];
+                        final bool done = goal['done'];
+                        return Card(
+                          child: ListTile(
+                            // CONNECTION: Taps call the logic functions.
+                            onTap: () => _toggleGoal(index),
+                            leading: Checkbox(
+                              value: done,
+                              onChanged: (value) => _toggleGoal(index),
+                            ),
+                            title: Text(
+                              goal['subject'],
+                              style: TextStyle(
+                                decoration:
+                                    done ? TextDecoration.lineThrough : null,
+                                color: done ? Colors.grey : null,
+                              ),
+                            ),
+                            subtitle: Text('${goal['hours']} hours'),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.delete),
+                              onPressed: () => _deleteGoal(index),
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                  );
-                },
-              ),
             ),
           ],
         ),
@@ -121,6 +153,33 @@ class _MyHomePageState extends State<MyHomePage> {
       floatingActionButton: FloatingActionButton(
         onPressed: _addGoal,
         child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
+
+// STATIC: Reusable card that shows one statistic.
+class StatCard extends StatelessWidget {
+  final String label;
+  final int value;
+
+  const StatCard({super.key, required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            Text(
+              '$value',
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            Text(label),
+          ],
+        ),
       ),
     );
   }
