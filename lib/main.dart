@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 
-void main() {
+import 'database_helper.dart';
+
+// LOGIC: Open the database before the app runs.
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await DatabaseHelper.initDatabase();
   runApp(const MyApp());
 }
 
@@ -30,12 +35,22 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  // LOGIC: Goal data stored as a list of maps.
-  final List<Map<String, dynamic>> _goals = [
-    {'subject': 'Mathematics', 'hours': 5, 'done': false},
-    {'subject': 'Physics', 'hours': 3, 'done': false},
-    {'subject': 'Programming', 'hours': 4, 'done': false},
-  ];
+  // LOGIC: Goal data stored as a list of maps (id, subject, hours, done).
+  final List<Map<String, dynamic>> _goals = [];
+
+  // LOGIC: Load the saved goals when the screen starts.
+  @override
+  void initState() {
+    super.initState();
+    _loadGoals();
+  }
+
+  Future<void> _loadGoals() async {
+    final savedGoals = await DatabaseHelper.getGoals();
+    setState(() {
+      _goals.addAll(savedGoals);
+    });
+  }
 
   // LOGIC: Statistics computed from the goal data.
   int get totalHours =>
@@ -55,23 +70,31 @@ class _MyHomePageState extends State<MyHomePage> {
     // LOGIC: Ignore the result if the user pressed back.
     if (newGoal == null) return;
 
+    // LOGIC: Save in the database, then keep the returned id in the list.
+    final id = await DatabaseHelper.insertGoal(newGoal);
+    newGoal['id'] = id;
+
     setState(() {
       _goals.add(newGoal);
     });
   }
 
   // LOGIC: Mark a goal as done or not done.
-  void _toggleGoal(int index) {
+  Future<void> _toggleGoal(int index) async {
+    final goal = _goals[index];
     setState(() {
-      _goals[index]['done'] = !_goals[index]['done'];
+      goal['done'] = !goal['done'];
     });
+    await DatabaseHelper.updateGoal(goal['id'], goal['done']);
   }
 
   // LOGIC: Remove a goal from the list.
-  void _deleteGoal(int index) {
+  Future<void> _deleteGoal(int index) async {
+    final goal = _goals[index];
     setState(() {
       _goals.removeAt(index);
     });
+    await DatabaseHelper.deleteGoal(goal['id']);
   }
 
   @override
