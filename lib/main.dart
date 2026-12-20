@@ -7,12 +7,12 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // STATIC: Root application configuration and theme.
+  // STATIC: app settings and theme
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'My Study Planner',
       debugShowCheckedModeBanner: false,
+      title: "My Study Planner",
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
@@ -30,116 +30,130 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  // LOGIC: Goal data stored as a list of maps.
-  final List<Map<String, dynamic>> _goals = [
-    {'subject': 'Mathematics', 'hours': 5, 'done': false},
-    {'subject': 'Physics', 'hours': 3, 'done': false},
-    {'subject': 'Programming', 'hours': 4, 'done': false},
+  // LOGIC: list of goals, every goal is a map (subject, hours, done)
+  List<Map<String, dynamic>> goals = [
+    {"subject": "Mathematics", "hours": 5, "done": false},
+    {"subject": "Physics", "hours": 3, "done": false},
+    {"subject": "Programming", "hours": 4, "done": false},
   ];
 
-  // LOGIC: Statistics computed from the goal data.
-  int get totalHours =>
-      _goals.fold(0, (sum, goal) => sum + (goal['hours'] as int));
+  // LOGIC: statistics for the cards
+  int get totalHours {
+    return goals.fold(0, (sum, goal) => sum + (goal["hours"] as int));
+  }
 
-  int get completedGoals => _goals.where((goal) => goal['done']).length;
+  int get completedGoals {
+    return goals.where((goal) => goal["done"] == true).length;
+  }
 
-  int get remainingGoals => _goals.where((goal) => !goal['done']).length;
+  int get remainingGoals {
+    return goals.where((goal) => goal["done"] == false).length;
+  }
 
-  // LOGIC: Add a sample goal.
-  void _addGoal() {
+  // LOGIC: add a sample goal for now
+  void addGoal() {
     setState(() {
-      _goals.add({'subject': 'New Subject', 'hours': 2, 'done': false});
+      goals.add({"subject": "New Subject", "hours": 2, "done": false});
     });
   }
 
-  // LOGIC: Mark a goal as done or not done.
-  void _toggleGoal(int index) {
+  // LOGIC: mark the goal as done or not done
+  void toggleGoal(int index) {
     setState(() {
-      _goals[index]['done'] = !_goals[index]['done'];
+      goals[index]["done"] = !goals[index]["done"];
     });
   }
 
-  // LOGIC: Remove a goal from the list.
-  void _deleteGoal(int index) {
+  // LOGIC: delete the goal
+  void deleteGoal(int index) {
     setState(() {
-      _goals.removeAt(index);
+      goals.removeAt(index);
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // STATIC: App bar.
+      // STATIC: app bar
       appBar: AppBar(
-        title: const Text('My Study Planner'),
+        title: const Text("My Study Planner"),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
       ),
-      // STATIC: Main content block.
+      // STATIC: page content
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // STATIC: Summary row with three statistic cards.
+            // STATIC: the 3 statistics cards
             Row(
               children: [
                 Expanded(
-                  child: StatCard(label: 'Total hours', value: totalHours),
+                  child: StatCard(label: "Total hours", value: totalHours),
                 ),
                 Expanded(
-                  child: StatCard(label: 'Completed', value: completedGoals),
+                  child: StatCard(label: "Completed", value: completedGoals),
                 ),
                 Expanded(
-                  child: StatCard(label: 'Remaining', value: remainingGoals),
+                  child: StatCard(label: "Remaining", value: remainingGoals),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            // STATIC: Study goals heading.
+            const SizedBox(
+              height: 16,
+            ),
+            // STATIC: heading
             const Text(
-              'Study Goals',
+              "Study Goals",
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 12),
-            // STATIC: Goal list built from the data.
+            const SizedBox(
+              height: 12,
+            ),
+            // STATIC: goals list or a message if there are no goals
             Expanded(
-              // STATIC: Friendly message when there are no goals.
-              child: _goals.isEmpty
+              child: goals.isEmpty
                   ? const Center(
                       child: Text(
-                        'No goals yet. Tap + to add one!',
+                        "No goals yet. Tap + to add one!",
                         style: TextStyle(fontSize: 16, color: Colors.grey),
                       ),
                     )
-                  // CONNECTION: The list reads its cards from the _goals data.
+                  // CONNECTION: the list is built from the goals data
                   : ListView.builder(
-                      itemCount: _goals.length,
+                      itemCount: goals.length,
                       itemBuilder: (context, index) {
-                        final goal = _goals[index];
-                        final bool done = goal['done'];
+                        var goal = goals[index];
+                        bool done = goal["done"];
                         return Card(
                           child: ListTile(
-                            // CONNECTION: Taps call the logic functions.
-                            onTap: () => _toggleGoal(index),
+                            // CONNECTION: tapping calls the logic functions
+                            onTap: () {
+                              toggleGoal(index);
+                            },
                             leading: Checkbox(
                               value: done,
-                              onChanged: (value) => _toggleGoal(index),
+                              onChanged: (value) {
+                                toggleGoal(index);
+                              },
                             ),
                             title: Text(
-                              goal['subject'],
+                              goal["subject"],
                               style: TextStyle(
                                 decoration:
                                     done ? TextDecoration.lineThrough : null,
                                 color: done ? Colors.grey : null,
                               ),
                             ),
-                            subtitle: Text('${goal['hours']} hours'),
+                            subtitle: Text("${goal["hours"]} hours"),
                             trailing: IconButton(
                               icon: const Icon(Icons.delete),
-                              onPressed: () => _deleteGoal(index),
+                              onPressed: () {
+                                deleteGoal(index);
+                              },
                             ),
                           ),
                         );
@@ -149,16 +163,18 @@ class _MyHomePageState extends State<MyHomePage> {
           ],
         ),
       ),
-      // STATIC: Floating action button that adds a sample goal.
+      // STATIC: add button, adds a sample goal
       floatingActionButton: FloatingActionButton(
-        onPressed: _addGoal,
+        onPressed: () {
+          addGoal();
+        },
         child: const Icon(Icons.add),
       ),
     );
   }
 }
 
-// STATIC: Reusable card that shows one statistic.
+// STATIC: one card for one statistic, used 3 times
 class StatCard extends StatelessWidget {
   final String label;
   final int value;
@@ -169,14 +185,16 @@ class StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(12.0),
         child: Column(
           children: [
             Text(
-              '$value',
+              "$value",
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(
+              height: 4,
+            ),
             Text(label),
           ],
         ),
