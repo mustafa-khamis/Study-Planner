@@ -7,12 +7,12 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // STATIC: Root application configuration and theme.
+  // STATIC: app settings and theme
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'My Study Planner',
       debugShowCheckedModeBanner: false,
+      title: "My Study Planner",
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
@@ -30,84 +30,92 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  // LOGIC: Goal data stored as a list of maps.
-  final List<Map<String, dynamic>> _goals = [
-    {'subject': 'Mathematics', 'hours': 5, 'done': false},
-    {'subject': 'Physics', 'hours': 3, 'done': false},
-    {'subject': 'Programming', 'hours': 4, 'done': false},
+  // LOGIC: list of goals, every goal is a map (subject, hours, done)
+  List<Map<String, dynamic>> goals = [
+    {"subject": "Mathematics", "hours": 5, "done": false},
+    {"subject": "Physics", "hours": 3, "done": false},
+    {"subject": "Programming", "hours": 4, "done": false},
   ];
 
-  // LOGIC: Add a sample goal.
-  void _addGoal() {
+  // LOGIC: add a sample goal for now
+  void addGoal() {
     setState(() {
-      _goals.add({'subject': 'New Subject', 'hours': 2, 'done': false});
+      goals.add({"subject": "New Subject", "hours": 2, "done": false});
     });
   }
 
-  // LOGIC: Mark a goal as done or not done.
-  void _toggleGoal(int index) {
+  // LOGIC: mark the goal as done or not done
+  void toggleGoal(int index) {
     setState(() {
-      _goals[index]['done'] = !_goals[index]['done'];
+      goals[index]["done"] = !goals[index]["done"];
     });
   }
 
-  // LOGIC: Remove a goal from the list.
-  void _deleteGoal(int index) {
+  // LOGIC: delete the goal
+  void deleteGoal(int index) {
     setState(() {
-      _goals.removeAt(index);
+      goals.removeAt(index);
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // STATIC: App bar.
+      // STATIC: app bar
       appBar: AppBar(
-        title: const Text('My Study Planner'),
+        title: const Text("My Study Planner"),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
       ),
-      // STATIC: Main content block.
+      // STATIC: page content
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // STATIC: Study goals heading.
+            // STATIC: heading
             const Text(
-              'Study Goals',
+              "Study Goals",
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 12),
-            // STATIC: Goal list built from the data.
+            const SizedBox(
+              height: 12,
+            ),
+            // STATIC: goals list
             Expanded(
-              // CONNECTION: The list reads its cards from the _goals data.
+              // CONNECTION: the list is built from the goals data
               child: ListView.builder(
-                itemCount: _goals.length,
+                itemCount: goals.length,
                 itemBuilder: (context, index) {
-                  final goal = _goals[index];
-                  final bool done = goal['done'];
+                  var goal = goals[index];
+                  bool done = goal["done"];
                   return Card(
                     child: ListTile(
-                      // CONNECTION: Taps call the logic functions.
-                      onTap: () => _toggleGoal(index),
+                      // CONNECTION: tapping calls the logic functions
+                      onTap: () {
+                        toggleGoal(index);
+                      },
                       leading: Checkbox(
                         value: done,
-                        onChanged: (value) => _toggleGoal(index),
+                        onChanged: (value) {
+                          toggleGoal(index);
+                        },
                       ),
                       title: Text(
-                        goal['subject'],
+                        goal["subject"],
                         style: TextStyle(
                           decoration: done ? TextDecoration.lineThrough : null,
                           color: done ? Colors.grey : null,
                         ),
                       ),
-                      subtitle: Text('${goal['hours']} hours'),
+                      subtitle: Text("${goal["hours"]} hours"),
                       trailing: IconButton(
                         icon: const Icon(Icons.delete),
-                        onPressed: () => _deleteGoal(index),
+                        onPressed: () {
+                          deleteGoal(index);
+                        },
                       ),
                     ),
                   );
@@ -117,9 +125,11 @@ class _MyHomePageState extends State<MyHomePage> {
           ],
         ),
       ),
-      // STATIC: Floating action button that adds a sample goal.
+      // STATIC: add button, adds a sample goal
       floatingActionButton: FloatingActionButton(
-        onPressed: _addGoal,
+        onPressed: () {
+          addGoal();
+        },
         child: const Icon(Icons.add),
       ),
     );
