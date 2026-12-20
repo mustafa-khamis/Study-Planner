@@ -40,7 +40,7 @@ class DatabaseHelper {
       return {
         'id': row['id'],
         'subject': row['subject'],
-        'hours': row['hours'],
+        'hours': (row['hours'] as num).round(),
         'done': row['done'] == 1,
       };
     }).toList();
