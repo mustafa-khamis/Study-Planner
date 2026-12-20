@@ -53,8 +53,8 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   // LOGIC: Statistics computed from the goal data.
-  num get totalHours =>
-      _goals.fold(0, (sum, goal) => sum + (goal['hours'] as num));
+  int get totalHours =>
+      _goals.fold(0, (sum, goal) => sum + (goal['hours'] as int));
 
   int get completedGoals => _goals.where((goal) => goal['done']).length;
 
@@ -192,7 +192,7 @@ class _MyHomePageState extends State<MyHomePage> {
 // STATIC: Reusable card that shows one statistic.
 class StatCard extends StatelessWidget {
   final String label;
-  final num value;
+  final int value;
 
   const StatCard({super.key, required this.label, required this.value});
 
@@ -243,7 +243,7 @@ class _AddGoalScreenState extends State<AddGoalScreen> {
   // LOGIC: Check the input and return the new goal.
   void _saveGoal() {
     final subject = _subjectController.text.trim();
-    final hours = num.tryParse(_hoursController.text.trim());
+    final hours = int.tryParse(_hoursController.text.trim());
 
     setState(() {
       _subjectError = subject.isEmpty ? 'Please enter a subject' : null;
@@ -280,8 +280,7 @@ class _AddGoalScreenState extends State<AddGoalScreen> {
             const SizedBox(height: 12),
             TextField(
               controller: _hoursController,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 labelText: 'Hours',
                 errorText: _hoursError,
